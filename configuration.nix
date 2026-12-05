@@ -15,6 +15,8 @@
         efiInstallAsRemovable = true;
     };
 
+    nix.settings.extra-experimental-features = ["nix-command" "flakes"];
+
     environment.systemPackages = with pkgs; [
         curl
         git
