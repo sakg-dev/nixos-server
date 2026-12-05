@@ -20,6 +20,7 @@
         git
         vim
         tree
+        tmux
     ];
 
     time.timeZone = "Asia/Kolkata";
