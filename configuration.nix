@@ -2,6 +2,7 @@
     modulesPath,
     lib,
     pkgs,
+    config,
     ...
 } @ args:
 {
@@ -50,6 +51,7 @@
     };
     networking.firewall.allowedTCPPorts = [ 22 ];
 
+    age.secrets.sakg-hashed-pass.file=./secrets/sakg-hashed-pass.age;
     users.users = {
         sakg = {
             isNormalUser = true;
@@ -60,7 +62,7 @@
             openssh.authorizedKeys.keys = [
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4NtN9GC7F/sH0R90hmhOEZbsZ2tMS73KjzHh9GRA8M me@sakg.dev"
             ];
-            hashedPassword = "$6$fi0.q/MPw82b9JmH$kbQA5C2o293a07qFbt0BLZPkFrQr7s1FPb57dZKIG8dmhJIDUEPEtFCC5cTK7RYCX3kxuU//rFP2YySV4Vw/E1";
+            hashedPassword = config.age.secrets.sakg-hashed-pass.path;
         };
     };
 
