@@ -22,6 +22,13 @@
         tree
     ];
 
+    programs.bash = {
+        shellAliases = {
+            c="clear";
+            cl="clear && ls -a";
+        };
+    };
+
     networking.useNetworkd = true;
     systemd.network.enable = true;
     systemd.network.networks."10-ens18" = {
