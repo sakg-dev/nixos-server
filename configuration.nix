@@ -22,6 +22,11 @@
         tree
     ];
 
+    time.timeZone = "Asia/Kolkata";
+
+    nix.gc.automatic = true;
+    nix.gc.dates = "00:00";
+
     programs.bash = {
         shellAliases = {
             c="clear";
