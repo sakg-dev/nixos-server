@@ -19,6 +19,7 @@
         curl
         git
         vim
+        tree
     ];
 
     networking.useNetworkd = true;
@@ -40,7 +41,6 @@
             description = "Sak G";
             extraGroups = [
                 "wheel"
-                "networkmanager"
             ];
             openssh.authorizedKeys.keys = [
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4NtN9GC7F/sH0R90hmhOEZbsZ2tMS73KjzHh9GRA8M me@sakg.dev"
