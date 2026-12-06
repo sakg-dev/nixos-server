@@ -4,4 +4,5 @@ let
 in
 {
     "sakg-hashed-pass.age".publicKeys = servers;
+    "sakg-email.age".publicKeys = servers;
 }
