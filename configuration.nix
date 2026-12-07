@@ -100,6 +100,59 @@
     nix.gc.automatic = true;
     nix.gc.dates = "00:00";
 
+#    services.nginx = {
+#        enable = true;
+#        virtualHosts.localhost = {
+#            locations = {
+#                "/" = {
+#                    return = "200 'Hello'";
+#                    extraConfig = ''
+#                        default_type text/txt;
+#                    '';
+#                };
+#            };
+#        };
+#    };
+
+
+    security.pki.certificates = [
+        "${config.security.acme.certs."sakg.dev".directory}/fullchain.pem"
+        "${config.security.acme.certs."sakg.dev".directory}/chain.pem"
+        "${config.security.acme.certs."sakg.dev".directory}/key.pem"
+    ];
+    security.acme = {
+        defaults.webroot = "/var/lib/acme/acme-challenge/";
+        acceptTerms = true;
+        defaults.email = "me@sakg.dev";
+        certs = {
+            "sakg.dev" = {
+                group = config.services.nginx.group;
+                email = "me@sakg.dev";
+                webroot = "/var/lib/acme/challenges-sakg";
+                extraDomainNames = [
+                    "www.sakg.dev"
+                ];
+            };
+        };
+    };
+    
+    users.users.nginx.extraGroups = [ "acme" ];
+    services.nginx = {
+        enable = true;
+        virtualHosts = {
+            "sakg.dev" = {
+                serverName = "sakg.dev";
+                useACMEHost = "sakg.dev";
+                forceSSL = true;
+                acmeRoot = "/var/lib/acme/challenges-sakg";
+                locations = {
+                    "/".root = "/var/www/psite";
+                    # "/.well-known/".root = "/var/lib/acme/acme-challenge/";
+                };
+            };
+        };
+    };
+
     networking.useNetworkd = true;
     systemd.network.enable = true;
     systemd.network.networks."10-ens18" = {
@@ -111,7 +164,7 @@
             { Gateway = "144.91.64.1"; }
         ];
     };
-    networking.firewall.allowedTCPPorts = [ 22 ];
+    networking.firewall.allowedTCPPorts = [ 22 80 443 ];
 
     users.users = {
         sakg = {
