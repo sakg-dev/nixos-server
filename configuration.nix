@@ -41,6 +41,8 @@
                 bind j select-pane -D
                 bind k select-pane -U
                 bind l select-pane -R
+
+                set -g set-clipboard on
             '';
             clock24 = true;
         };
@@ -102,44 +104,61 @@
 
     containers.webserver = {
         autoStart = true;
+        privateNetwork = true;
+        hostAddress = "192.168.100.10";
+        localAddress = "192.168.100.11";
         config = { config, pkgs, ... } : {
-            security.pki.certificates = [
-                "${config.security.acme.certs."sakg.dev".directory}/fullchain.pem"
-                "${config.security.acme.certs."sakg.dev".directory}/chain.pem"
-                "${config.security.acme.certs."sakg.dev".directory}/key.pem"
-            ];
-            security.acme = {
-                defaults.webroot = "/var/lib/acme/acme-challenge/";
-                acceptTerms = true;
-                defaults.email = "me@sakg.dev";
-                certs = {
-                    "sakg.dev" = {
-                        group = config.services.nginx.group;
-                        email = "me@sakg.dev";
-                        webroot = "/var/lib/acme/challenges-sakg";
-                        extraDomainNames = [
-                            "www.sakg.dev"
-                        ];
-                    };
-                };
-            };
-            
-            users.users.nginx.extraGroups = [ "acme" ];
             services.nginx = {
                 enable = true;
-                virtualHosts = {
-                    "sakg.dev" = {
-                        serverName = "sakg.dev";
-                        useACMEHost = "sakg.dev";
-                        root = "/var/www/psite";
-                        forceSSL = true;
-                        acmeRoot = "/var/lib/acme/challenges-sakg";
-                    };
+                virtualHosts.localhost = {
+                    root = "/var/www/psite";
                 };
             };
+            networking.firewall.allowedTCPPorts = [ 80 ];
+            networking.useHostResolvConf = lib.mkForce false;
         };
     };
 
+    # containers.webserver = {
+    #     autoStart = true;
+    #     config = { config, pkgs, ... } : {
+    #         security.pki.certificates = [
+    #             "${config.security.acme.certs."sakg.dev".directory}/fullchain.pem"
+    #             "${config.security.acme.certs."sakg.dev".directory}/chain.pem"
+    #             "${config.security.acme.certs."sakg.dev".directory}/key.pem"
+    #         ];
+    #         security.acme = {
+    #             defaults.webroot = "/var/lib/acme/acme-challenge/";
+    #             acceptTerms = true;
+    #             defaults.email = "me@sakg.dev";
+    #             certs = {
+    #                 "sakg.dev" = {
+    #                     group = config.services.nginx.group;
+    #                     email = "me@sakg.dev";
+    #                     webroot = "/var/lib/acme/challenges-sakg";
+    #                     extraDomainNames = [
+    #                         "www.sakg.dev"
+    #                     ];
+    #                 };
+    #             };
+    #         };
+    #         
+    #         users.users.nginx.extraGroups = [ "acme" ];
+    #         services.nginx = {
+    #             enable = true;
+    #             virtualHosts = {
+    #                 "sakg.dev" = {
+    #                     serverName = "sakg.dev";
+    #                     useACMEHost = "sakg.dev";
+    #                     # TODO: do smthing like schedule or smthing every time, new commit is made in the site, clone that and show that
+    #                     root = "/var/www/psite";
+    #                     forceSSL = true;
+    #                     acmeRoot = "/var/lib/acme/challenges-sakg";
+    #                 };
+    #             };
+    #         };
+    #     };
+    # };
 
     networking.useNetworkd = true;
     systemd.network.enable = true;
@@ -152,7 +171,17 @@
             { Gateway = "144.91.64.1"; }
         ];
     };
-    networking.firewall.allowedTCPPorts = [ 22 80 443 ];
+    networking.firewall.allowedTCPPorts = [ 22 80 ];
+
+    networking.nat = {
+        enable = true;
+        externalIP = "144.91.107.232";
+        internalInterfaces = [ "ve-+" ];
+        externalInterface = "ens18";
+        forwardPorts = [
+            { destination = "192.168.100.11:80"; sourcePort = 80; proto="tcp"; }
+        ];
+    };
 
     users.users = {
         sakg = {
